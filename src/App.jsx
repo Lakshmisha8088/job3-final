@@ -17,6 +17,13 @@ import Step07Test from './pages/resume-builder/Step07Test';
 import Step08Ship from './pages/resume-builder/Step08Ship';
 import ProofPageRB from './pages/resume-builder/ProofPageRB';
 
+// Resume App Components
+import ResumeLayout from './components/resume-app/ResumeLayout';
+import ResumeHome from './pages/resume-app/ResumeHome';
+import ResumeBuilder from './pages/resume-app/ResumeBuilder';
+import ResumePreviewPage from './pages/resume-app/ResumePreviewPage';
+import ResumeProof from './pages/resume-app/ResumeProof';
+
 function App() {
     return (
         <BrowserRouter basename="/job2-final/">
@@ -47,6 +54,14 @@ function App() {
                     <Route path="07-test" element={<Step07Test />} />
                     <Route path="08-ship" element={<Step08Ship />} />
                     <Route path="proof" element={<ProofPageRB />} />
+                </Route>
+
+                {/* AI Resume Builder Webapp */}
+                <Route element={<ResumeLayout />}>
+                    <Route path="/resume" element={<ResumeHome />} />
+                    <Route path="/builder" element={<ResumeBuilder />} />
+                    <Route path="/preview" element={<ResumePreviewPage />} />
+                    <Route path="/proof" element={<ResumeProof />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/" replace />} />
