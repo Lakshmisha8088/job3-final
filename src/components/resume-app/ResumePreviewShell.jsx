@@ -19,7 +19,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
     // Left aligned headers, bold dividers, sans-serif
     if (template === 'modern') {
         return (
-            <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[20mm] text-slate-900 font-sans" style={{ transformOrigin: 'top center' }}>
+            <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[20mm] text-slate-900 font-sans print:shadow-none print:w-full print:mx-0 print:p-[20mm]" style={{ transformOrigin: 'top center' }}>
                 {/* Header */}
                 {hasPersonal && (
                     <div className="border-b-4 border-slate-900 pb-6 mb-8 text-left">
@@ -111,7 +111,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
     // Serif font, Centered Header, Traditional sizing, Italic subtitles
     if (template === 'classic') {
         return (
-            <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[25mm] text-slate-900 font-serif" style={{ transformOrigin: 'top center' }}>
+            <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[25mm] text-slate-900 font-serif print:shadow-none print:w-full print:mx-0 print:p-[25mm]" style={{ transformOrigin: 'top center' }}>
                 {/* Header */}
                 {hasPersonal && (
                     <div className="text-center border-b border-slate-900 pb-6 mb-8">
@@ -202,7 +202,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
     // Clean sans-serif, No heavy borders, subtle spacing, very airy
     // Default fallback if unknown template
     return (
-        <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[20mm] text-slate-700 font-sans" style={{ transformOrigin: 'top center' }}>
+        <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[20mm] text-slate-700 font-sans print:shadow-none print:w-full print:mx-0 print:p-[20mm]" style={{ transformOrigin: 'top center' }}>
             {/* Header */}
             {hasPersonal && (
                 <div className="mb-12">
