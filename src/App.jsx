@@ -6,6 +6,16 @@ import { DashboardHome, Practice, Assessments, Resources, Profile } from './page
 import TestChecklist from './pages/TestChecklist';
 import ShipLocked from './pages/ShipLocked';
 import ProofPage from './pages/ProofPage';
+import ResumeBuilderLayout from './layouts/ResumeBuilderLayout';
+import Step01Problem from './pages/resume-builder/Step01Problem';
+import Step02Market from './pages/resume-builder/Step02Market';
+import Step03Architecture from './pages/resume-builder/Step03Architecture';
+import Step04HLD from './pages/resume-builder/Step04HLD';
+import Step05LLD from './pages/resume-builder/Step05LLD';
+import Step06Build from './pages/resume-builder/Step06Build';
+import Step07Test from './pages/resume-builder/Step07Test';
+import Step08Ship from './pages/resume-builder/Step08Ship';
+import ProofPageRB from './pages/resume-builder/ProofPageRB';
 
 function App() {
     return (
@@ -24,6 +34,20 @@ function App() {
                 <Route path="/prp/07-test" element={<TestChecklist />} />
                 <Route path="/prp/08-ship" element={<ShipLocked />} />
                 <Route path="/prp/proof" element={<ProofPage />} />
+
+                {/* Resume Builder Track */}
+                <Route path="/rb" element={<ResumeBuilderLayout />}>
+                    <Route index element={<Navigate to="01-problem" replace />} />
+                    <Route path="01-problem" element={<Step01Problem />} />
+                    <Route path="02-market" element={<Step02Market />} />
+                    <Route path="03-architecture" element={<Step03Architecture />} />
+                    <Route path="04-hld" element={<Step04HLD />} />
+                    <Route path="05-lld" element={<Step05LLD />} />
+                    <Route path="06-build" element={<Step06Build />} />
+                    <Route path="07-test" element={<Step07Test />} />
+                    <Route path="08-ship" element={<Step08Ship />} />
+                    <Route path="proof" element={<ProofPageRB />} />
+                </Route>
 
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
