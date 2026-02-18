@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2, RotateCcw } from 'lucide-react';
+import { Plus, Trash2, RotateCcw, Lightbulb } from 'lucide-react';
 
 const ResumeForm = ({ data, setData }) => {
 
@@ -105,6 +105,9 @@ const ResumeForm = ({ data, setData }) => {
                                 <Input label="Duration" value={item.duration} onChange={(v) => handleArrayChange('experience', index, 'duration', v)} placeholder="Jan 2020 - Present" />
                             </div>
                             <TextArea label="Description" value={item.description} onChange={(v) => handleArrayChange('experience', index, 'description', v)} rows={3} />
+
+                            {/* NEW: Bullet Guidance */}
+                            <BulletGuidance text={item.description} />
                         </div>
                     ))}
                 </div>
@@ -125,6 +128,9 @@ const ResumeForm = ({ data, setData }) => {
                                 <Input label="Link" value={item.link} onChange={(v) => handleArrayChange('projects', index, 'link', v)} />
                             </div>
                             <TextArea label="Description" value={item.description} onChange={(v) => handleArrayChange('projects', index, 'description', v)} rows={2} />
+
+                            {/* NEW: Bullet Guidance */}
+                            <BulletGuidance text={item.description} />
                         </div>
                     ))}
                 </div>
@@ -185,5 +191,49 @@ const TextArea = ({ label, value, onChange, placeholder, rows = 3 }) => (
         />
     </div>
 );
+
+const BulletGuidance = ({ text }) => {
+    if (!text) return null;
+
+    const ACTION_VERBS = [
+        "built", "developed", "designed", "implemented", "led", "improved", "created",
+        "optimized", "automated", "managed", "engineered", "launched", "reduced", "increased"
+    ];
+
+    const lines = text.split('\n').filter(line => line.trim().length > 5);
+    const suggestions = [];
+
+    lines.forEach((line, i) => {
+        // Check for Action Verb (simplified check for first word)
+        const firstWord = line.trim().replace(/^[^a-zA-Z]+/, '').split(' ')[0].toLowerCase();
+        const hasActionVerb = ACTION_VERBS.some(v => firstWord.includes(v) || v.includes(firstWord)); // fuzzy
+
+        // Exact verb check might be better:
+        const isStrongStart = ACTION_VERBS.includes(firstWord);
+
+        if (!isStrongStart && !suggestions.includes("Start bullets with strong action verbs (Built, Led, Optimized).")) {
+            suggestions.push("Start bullets with strong action verbs (Built, Led, Optimized).");
+        }
+
+        // Check for Numbers
+        const hasNumbers = /\d+|%|k\b/i.test(line);
+        if (!hasNumbers && !suggestions.includes("Add measurable impact (numbers, %, etc.).")) {
+            suggestions.push("Add measurable impact (numbers, %, etc.).");
+        }
+    });
+
+    if (suggestions.length === 0) return null;
+
+    return (
+        <div className="mt-2 bg-indigo-50 p-2.5 rounded-md border border-indigo-100 flex gap-2 animate-in fade-in">
+            <Lightbulb size={16} className="text-indigo-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+                {suggestions.map((msg, idx) => (
+                    <p key={idx} className="text-xs text-indigo-800 font-medium">{msg}</p>
+                ))}
+            </div>
+        </div>
+    );
+};
 
 export default ResumeForm;

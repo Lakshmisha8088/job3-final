@@ -34,7 +34,8 @@ const ResumeScoreCard = ({ score, suggestions }) => {
                 ></div>
             </div>
 
-            {/* Suggestions */}
+            {/* Top 3 Improvements */}
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Top 3 Improvements</h4>
             <div className="space-y-3">
                 {suggestions.length > 0 ? (
                     suggestions.map((suggestion, idx) => (

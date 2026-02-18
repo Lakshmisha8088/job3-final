@@ -10,21 +10,21 @@ export const calculateScore = (data) => {
     if (summaryWords >= 40 && summaryWords <= 120) {
         score += 15;
     } else {
-        suggestions.push("Write a stronger summary (40–120 words).");
+        suggestions.push("Expand your summary (40+ words).");
     }
 
     // 2. Projects >= 2
     if (data.projects && data.projects.length >= 2) {
         score += 10;
     } else {
-        suggestions.push("Add at least 2 projects.");
+        suggestions.push("Add another project.");
     }
 
     // 3. Experience >= 1
     if (data.experience && data.experience.length >= 1) {
         score += 10;
     } else {
-        suggestions.push("Add at least 1 experience entry.");
+        suggestions.push("Add work experience (internship/project).");
     }
 
     // 4. Skills >= 8 items
