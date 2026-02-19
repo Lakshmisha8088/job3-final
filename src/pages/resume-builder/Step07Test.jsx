@@ -1,26 +1,107 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import StepContainer from '../../components/resume-builder/StepContainer';
+import { Card, CardContent } from '../../components/ui/Card'; // Assuming these exist, otherwise I'll use div
+import { CheckCircle, AlertTriangle, RotateCcw } from 'lucide-react';
+
+const TEST_CASES = [
+    { id: 'skills_entry', label: 'Skills Entry', hint: 'Type a skill and press Enter — does it appear as a removable chip?' },
+    { id: 'skills_suggest', label: 'AI Suggestions', hint: "Click '✨ Suggest Skills' — do AI-suggested skills get added?" },
+    { id: 'project_add', label: 'Add Project', hint: 'Click + to add a project. Does a new card appear?' },
+    { id: 'project_details', label: 'Project Fields', hint: 'Can you fill Title, Description, Tech Stack, and URLs?' },
+    { id: 'preview_skills', label: 'Preview: Skills', hint: 'Check Preview — are skills shown as pill badges?' },
+    { id: 'preview_projects', label: 'Preview: Projects', hint: 'Check Preview — are projects shown as cards with links?' },
+    { id: 'persistence', label: 'Data Persistence', hint: 'Refresh the page. Do your skills and projects remain?' }
+];
+
+const STORAGE_KEY = 'rb_test_checklist';
 
 const Step07Test = () => {
+    const [checkedItems, setCheckedItems] = useState({});
+
+    useEffect(() => {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            setCheckedItems(JSON.parse(saved));
+        }
+    }, []);
+
+    const handleToggle = (id) => {
+        const newItems = { ...checkedItems, [id]: !checkedItems[id] };
+        setCheckedItems(newItems);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newItems));
+    };
+
+    const handleReset = () => {
+        if (window.confirm('Reset test progress?')) {
+            setCheckedItems({});
+            localStorage.removeItem(STORAGE_KEY);
+        }
+    };
+
+    const checkedCount = Object.values(checkedItems).filter(Boolean).length;
+    const isComplete = checkedCount === TEST_CASES.length;
+
     return (
         <StepContainer
-            title="Testing Strategy"
-            description="Define test cases to ensure reliability."
+            title="Verification & Testing"
+            description="Validate that your resume features work as expected before shipping."
         >
-            <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6 mb-6">
-                <h3 className="text-indigo-900 font-bold text-lg mb-2">Prompt for Lovable</h3>
-                <p className="text-indigo-700 mb-4">
-                    Copy this prompt into the Build Panel on the right.
-                </p>
-                <div className="bg-white p-4 rounded-lg border border-indigo-100 font-mono text-sm text-slate-600 shadow-sm">
-                    Generate a Test Checklist for the Resume Builder.
+            <div className="space-y-6">
+                {/* Status Card */}
+                <div className={`border-l-4 rounded-r-lg bg-white p-6 shadow-sm ${isComplete ? 'border-l-emerald-500' : 'border-l-amber-500'}`}>
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <h2 className="text-xl font-bold flex items-center gap-2 text-slate-800">
+                                {isComplete ? <CheckCircle className="text-emerald-500" /> : <AlertTriangle className="text-amber-500" />}
+                                {isComplete ? 'Ready to Ship' : 'Testing in Progress'}
+                            </h2>
+                            <p className="text-sm text-slate-500 mt-1">
+                                {isComplete ? 'All systems operational.' : 'Complete verify items below.'}
+                            </p>
+                        </div>
+                        <div className="text-2xl font-bold text-slate-900">
+                            {checkedCount} <span className="text-slate-400 text-lg">/ {TEST_CASES.length}</span>
+                        </div>
+                    </div>
+                </div>
 
-                    Include 5 key test cases:
-                    1. Data Persistence (refresh page)
-                    2. PDF Generation Layout (no cut-off text)
-                    3. AI Content Generation speed/quality
-                    4. Responsive Design (Mobile vs Desktop)
-                    5. Empty State handling
+                {/* Checklist */}
+                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                    <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                        <h3 className="font-bold text-slate-700">Feature Checklist</h3>
+                        <button
+                            onClick={handleReset}
+                            className="text-xs font-semibold text-slate-500 hover:text-red-600 flex items-center gap-1 transition-colors"
+                        >
+                            <RotateCcw size={14} /> Reset
+                        </button>
+                    </div>
+
+                    <div className="divide-y divide-slate-100">
+                        {TEST_CASES.map((item) => (
+                            <label
+                                key={item.id}
+                                className="flex items-start gap-4 p-4 hover:bg-slate-50 transition-colors cursor-pointer group"
+                            >
+                                <div className="mt-0.5">
+                                    <input
+                                        type="checkbox"
+                                        checked={!!checkedItems[item.id]}
+                                        onChange={() => handleToggle(item.id)}
+                                        className="w-5 h-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                    />
+                                </div>
+                                <div className="flex-1">
+                                    <div className={`font-medium ${checkedItems[item.id] ? 'text-slate-400 line-through' : 'text-slate-800'}`}>
+                                        {item.label}
+                                    </div>
+                                    <p className="text-sm text-slate-500 mt-0.5 group-hover:text-indigo-600 transition-colors">
+                                        {item.hint}
+                                    </p>
+                                </div>
+                            </label>
+                        ))}
+                    </div>
                 </div>
             </div>
         </StepContainer>

@@ -8,15 +8,45 @@ import { LayoutTemplate, AlignCenter, Type } from 'lucide-react';
 const ResumeBuilder = () => {
     // Resume Data State
     const [resumeData, setResumeData] = useState(() => {
-        const saved = localStorage.getItem('resumeBuilderData'); // New key
-        return saved ? JSON.parse(saved) : {
+        const defaultState = {
             personal: { name: "", email: "", phone: "", location: "", links: "" },
             summary: "",
             experience: [],
             education: [],
             projects: [],
-            skills: ""
+            skills: { technical: [], soft: [], tools: [] }
         };
+
+        const saved = localStorage.getItem('resumeBuilderData');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+
+                // Handle legacy skills string migration if needed
+                let parsedSkills = parsed.skills;
+                if (typeof parsedSkills === 'string') {
+                    // Simple migration: put string into technical array split by comma if desperate, 
+                    // or just reset to empty object to avoid crash. Let's reset for now or try to migrate.
+                    // We'll reset to default object to be safe.
+                    parsedSkills = { technical: [], soft: [], tools: [] };
+                }
+
+                return {
+                    ...defaultState,
+                    ...parsed,
+                    // Ensure nested objects/arrays exist even if saved data is partial
+                    personal: { ...defaultState.personal, ...(parsed.personal || {}) },
+                    projects: Array.isArray(parsed.projects) ? parsed.projects : [], // Critical fix
+                    skills: (typeof parsedSkills === 'object' && !Array.isArray(parsedSkills))
+                        ? { ...defaultState.skills, ...parsedSkills }
+                        : defaultState.skills
+                };
+            } catch (e) {
+                console.error("Failed to parse resume data", e);
+                return defaultState;
+            }
+        }
+        return defaultState;
     });
 
     // Template State

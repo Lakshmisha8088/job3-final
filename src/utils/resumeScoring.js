@@ -28,12 +28,22 @@ export const calculateScore = (data) => {
     }
 
     // 4. Skills >= 8 items
-    // Assuming skills is a comma-separated string
-    const skillsList = data.skills ? data.skills.split(',').filter(s => s.trim().length > 0) : [];
+    let skillsList = [];
+    if (typeof data.skills === 'string') {
+        skillsList = data.skills.split(',').filter(s => s.trim().length > 0);
+    } else if (typeof data.skills === 'object' && data.skills !== null) {
+        // Combine all arrays
+        skillsList = [
+            ...(data.skills.technical || []),
+            ...(data.skills.soft || []),
+            ...(data.skills.tools || [])
+        ];
+    }
+
     if (skillsList.length >= 8) {
         score += 10;
     } else {
-        suggestions.push("Add more skills (target 8+).");
+        suggestions.push("Add more skills (target 8+ in total).");
     }
 
     // 5. GitHub or LinkedIn link exists

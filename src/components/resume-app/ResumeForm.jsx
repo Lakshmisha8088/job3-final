@@ -1,5 +1,7 @@
 import React from 'react';
 import { Plus, Trash2, RotateCcw, Lightbulb } from 'lucide-react';
+import SkillsSection from './SkillsSection';
+import ProjectsSection from './ProjectsSection';
 
 const ResumeForm = ({ data, setData }) => {
 
@@ -51,9 +53,20 @@ const ResumeForm = ({ data, setData }) => {
                 { id: 1, degree: "B.S. Computer Science", school: "Stanford University", year: "2018" }
             ],
             projects: [
-                { id: 1, name: "E-Commerce Dashboard", link: "github.com/alexj/dash", description: "A comprehensive analytics dashboard built with Next.js and Tremor." }
+                {
+                    id: 1,
+                    name: "E-Commerce Dashboard",
+                    liveUrl: "https://demo-dash.com",
+                    gitHubUrl: "github.com/alexj/dash",
+                    description: "A comprehensive analytics dashboard built with Next.js and Tremor. Features real-time data visualization and export capabilities.",
+                    techStack: ["React", "Next.js", "Tailwind code", "Tremor"]
+                }
             ],
-            skills: "React, TypeScript, Node.js, Tailwind CSS, PostgreSQL, AWS"
+            skills: {
+                technical: ["React", "TypeScript", "Node.js", "Tailwind CSS"],
+                soft: ["Communication", "Mentoring"],
+                tools: ["Git", "Jira", "Figma"]
+            }
         });
     };
 
@@ -89,6 +102,18 @@ const ResumeForm = ({ data, setData }) => {
                 <TextArea label="Summary" value={data.summary} onChange={(v) => setData(p => ({ ...p, summary: v }))} rows={4} placeholder="Briefly describe your career highlights..." />
             </section>
 
+            {/* Skills */}
+            <SkillsSection
+                data={data.skills}
+                onChange={(newSkills) => setData(prev => ({ ...prev, skills: newSkills }))}
+            />
+
+            {/* Projects */}
+            <ProjectsSection
+                data={data.projects}
+                onChange={(newProjects) => setData(prev => ({ ...prev, projects: newProjects }))}
+            />
+
             {/* Experience */}
             <section className="space-y-4">
                 <div className="flex justify-between items-center border-b border-slate-100 pb-2">
@@ -105,31 +130,6 @@ const ResumeForm = ({ data, setData }) => {
                                 <Input label="Duration" value={item.duration} onChange={(v) => handleArrayChange('experience', index, 'duration', v)} placeholder="Jan 2020 - Present" />
                             </div>
                             <TextArea label="Description" value={item.description} onChange={(v) => handleArrayChange('experience', index, 'description', v)} rows={3} />
-
-                            {/* NEW: Bullet Guidance */}
-                            <BulletGuidance text={item.description} />
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            {/* Projects */}
-            <section className="space-y-4">
-                <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-                    <h3 className="text-lg font-bold text-slate-800">Projects</h3>
-                    <button onClick={() => addItem('projects', { name: "", link: "", description: "" })} className="text-indigo-600 hover:bg-indigo-50 p-1 rounded"><Plus size={18} /></button>
-                </div>
-                <div className="space-y-4">
-                    {data.projects.map((item, index) => (
-                        <div key={index} className="bg-slate-50 p-4 rounded-lg border border-slate-200 relative group">
-                            <button onClick={() => removeItem('projects', index)} className="absolute top-2 right-2 text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 size={16} /></button>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                                <Input label="Project Name" value={item.name} onChange={(v) => handleArrayChange('projects', index, 'name', v)} />
-                                <Input label="Link" value={item.link} onChange={(v) => handleArrayChange('projects', index, 'link', v)} />
-                            </div>
-                            <TextArea label="Description" value={item.description} onChange={(v) => handleArrayChange('projects', index, 'description', v)} rows={2} />
-
-                            {/* NEW: Bullet Guidance */}
                             <BulletGuidance text={item.description} />
                         </div>
                     ))}
@@ -155,17 +155,12 @@ const ResumeForm = ({ data, setData }) => {
                     ))}
                 </div>
             </section>
-
-            {/* Skills */}
-            <section className="space-y-4">
-                <h3 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">Skills</h3>
-                <TextArea label="Skills (Comma separated)" value={data.skills} onChange={(v) => setData(p => ({ ...p, skills: v }))} rows={2} placeholder="Java, Python, Leadership..." />
-            </section>
         </div>
     );
 };
 
-// UI Helpers
+// --- Helper Components ---
+
 const Input = ({ label, value, onChange, placeholder, type = "text" }) => (
     <div>
         <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wide">{label}</label>
@@ -204,18 +199,14 @@ const BulletGuidance = ({ text }) => {
     const suggestions = [];
 
     lines.forEach((line, i) => {
-        // Check for Action Verb (simplified check for first word)
         const firstWord = line.trim().replace(/^[^a-zA-Z]+/, '').split(' ')[0].toLowerCase();
-        const hasActionVerb = ACTION_VERBS.some(v => firstWord.includes(v) || v.includes(firstWord)); // fuzzy
-
-        // Exact verb check might be better:
+        const hasActionVerb = ACTION_VERBS.some(v => firstWord.includes(v) || v.includes(firstWord));
         const isStrongStart = ACTION_VERBS.includes(firstWord);
 
         if (!isStrongStart && !suggestions.includes("Start bullets with strong action verbs (Built, Led, Optimized).")) {
             suggestions.push("Start bullets with strong action verbs (Built, Led, Optimized).");
         }
 
-        // Check for Numbers
         const hasNumbers = /\d+|%|k\b/i.test(line);
         if (!hasNumbers && !suggestions.includes("Add measurable impact (numbers, %, etc.).")) {
             suggestions.push("Add measurable impact (numbers, %, etc.).");

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Github, ExternalLink } from 'lucide-react';
 
 const ResumePreviewShell = ({ content, template = 'modern' }) => {
     // Fail-safe data
@@ -11,7 +12,88 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
     const hasExperience = data.experience && data.experience.length > 0;
     const hasProjects = data.projects && data.projects.length > 0;
     const hasEducation = data.education && data.education.length > 0;
-    const hasSkills = data.skills && data.skills.trim().length > 0;
+
+    // Updated Skills Check (Object or String)
+    const hasSkills = data.skills && (
+        typeof data.skills === 'string' ? data.skills.trim().length > 0 :
+            (data.skills.technical?.length > 0 || data.skills.soft?.length > 0 || data.skills.tools?.length > 0)
+    );
+
+    // Skills Helper - Renders differently based on template usage, but Modern uses pills
+    const renderSkillsModern = () => {
+        if (typeof data.skills === 'string') return <p className="text-sm leading-relaxed text-slate-700">{data.skills}</p>;
+
+        return (
+            <div className="space-y-3">
+                {data.skills.technical?.length > 0 && (
+                    <div>
+                        <span className="text-xs font-bold uppercase text-slate-500 tracking-wider">Technical:</span>
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            {data.skills.technical.map((s, i) => (
+                                <span key={i} className="inline-block bg-slate-100 text-slate-700 text-xs px-2 py-1 rounded-md font-medium border border-slate-200 print:bg-white print:border-slate-300">
+                                    {s}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                {data.skills.soft?.length > 0 && (
+                    <div>
+                        <span className="text-xs font-bold uppercase text-slate-500 tracking-wider">Soft Skills:</span>
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            {data.skills.soft.map((s, i) => (
+                                <span key={i} className="inline-block bg-slate-50 text-slate-600 text-xs px-2 py-1 rounded-md border border-slate-100 print:bg-white print:border-slate-200">
+                                    {s}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                )}
+                {data.skills.tools?.length > 0 && (
+                    <div>
+                        <span className="text-xs font-bold uppercase text-slate-500 tracking-wider">Tools:</span>
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            {data.skills.tools.map((s, i) => (
+                                <span key={i} className="inline-block bg-slate-50 text-slate-600 text-xs px-2 py-1 rounded-md border border-slate-100 print:bg-white print:border-slate-200">
+                                    {s}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    const renderSkillsClassic = () => {
+        if (typeof data.skills === 'string') return <p className="text-sm leading-relaxed text-center">{data.skills}</p>;
+
+        const allSkills = [
+            ...(data.skills.technical || []),
+            ...(data.skills.tools || []),
+            ...(data.skills.soft || [])
+        ];
+
+        return <p className="text-sm leading-relaxed text-center">{allSkills.join(' • ')}</p>;
+    };
+
+    const renderSkillsMinimal = () => {
+        if (typeof data.skills === 'string') return <div className="text-sm leading-relaxed text-slate-600">{data.skills}</div>;
+
+        return (
+            <div className="space-y-2 text-sm text-slate-600">
+                {data.skills.technical?.length > 0 && (
+                    <div><span className="font-semibold text-slate-700">Technical:</span> {data.skills.technical.join(', ')}</div>
+                )}
+                {data.skills.tools?.length > 0 && (
+                    <div><span className="font-semibold text-slate-700">Tools:</span> {data.skills.tools.join(', ')}</div>
+                )}
+                {data.skills.soft?.length > 0 && (
+                    <div><span className="font-semibold text-slate-700">Soft Skills:</span> {data.skills.soft.join(', ')}</div>
+                )}
+            </div>
+        );
+    };
 
     // --- TEMPLATE VARIATIONS ---
 
@@ -63,16 +145,43 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                     )}
 
                     {hasProjects && (
-                        <section>
+                        <section className="print:break-inside-avoid">
                             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-4 border-b border-slate-200 pb-2">Projects</h2>
-                            <div className="space-y-4">
+                            <div className="space-y-6">
                                 {data.projects.map((proj, idx) => (
-                                    <div key={idx}>
-                                        <div className="flex justify-between items-baseline mb-1">
-                                            <h3 className="font-bold text-base text-slate-900">{proj.name}</h3>
-                                            {proj.link && <span className="text-xs text-slate-500">{proj.link}</span>}
+                                    <div key={idx} className="print:break-inside-avoid">
+                                        <div className="flex justify-between items-start mb-1">
+                                            <div>
+                                                <h3 className="font-bold text-base text-slate-900">{proj.name}</h3>
+                                                <div className="flex gap-3 text-xs text-slate-500 mt-0.5 print:hidden">
+                                                    {proj.liveUrl && (
+                                                        <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-indigo-600">
+                                                            <ExternalLink size={10} /> Live Demo
+                                                        </a>
+                                                    )}
+                                                    {proj.gitHubUrl && (
+                                                        <a href={proj.gitHubUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-indigo-600">
+                                                            <Github size={10} /> Code
+                                                        </a>
+                                                    )}
+                                                </div>
+                                                {/* Print only links */}
+                                                <div className="hidden print:block text-xs text-slate-400 mt-0.5">
+                                                    {proj.liveUrl && <span>{proj.liveUrl} </span>}
+                                                    {proj.gitHubUrl && <span>• {proj.gitHubUrl}</span>}
+                                                </div>
+                                            </div>
                                         </div>
-                                        <p className="text-sm text-slate-700 leading-relaxed">{proj.description}</p>
+                                        <p className="text-sm text-slate-700 leading-relaxed ignore-print-margin mb-2">{proj.description}</p>
+                                        {proj.techStack && proj.techStack.length > 0 && (
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {proj.techStack.map((tech, tIdx) => (
+                                                    <span key={tIdx} className="text-[10px] font-semibold text-slate-600 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200 print:border-slate-300">
+                                                        {tech}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                 ))}
                             </div>
@@ -97,9 +206,9 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                     )}
 
                     {hasSkills && (
-                        <section>
+                        <section className="print:break-inside-avoid">
                             <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-3 border-b border-slate-200 pb-2">Skills</h2>
-                            <p className="text-sm leading-relaxed text-slate-800">{data.skills}</p>
+                            {renderSkillsModern()}
                         </section>
                     )}
                 </div>
@@ -154,16 +263,24 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                     )}
 
                     {hasProjects && (
-                        <div className="mb-6">
+                        <div className="mb-6 print:break-inside-avoid">
                             <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Key Projects</h2>
                             <div className="space-y-4">
                                 {data.projects.map((proj, idx) => (
-                                    <div key={idx}>
+                                    <div key={idx} className="print:break-inside-avoid">
                                         <div className="flex justify-between items-baseline">
                                             <h3 className="font-bold text-sm">{proj.name}</h3>
-                                            {proj.link && <span className="text-xs italic text-slate-600">{proj.link}</span>}
+                                            <div className="text-xs italic text-slate-600">
+                                                {proj.liveUrl && <span className="mr-2">{proj.liveUrl}</span>}
+                                                {proj.gitHubUrl && <span>{proj.gitHubUrl}</span>}
+                                            </div>
                                         </div>
                                         <p className="text-sm mt-1 pl-4">{proj.description}</p>
+                                        {proj.techStack && proj.techStack.length > 0 && (
+                                            <p className="text-xs italic text-slate-500 mt-1 pl-4">
+                                                Tech: {proj.techStack.join(', ')}
+                                            </p>
+                                        )}
                                     </div>
                                 ))}
                             </div>
@@ -188,9 +305,9 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                     )}
 
                     {hasSkills && (
-                        <div>
+                        <div className="print:break-inside-avoid">
                             <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Technical Skills</h2>
-                            <p className="text-sm leading-relaxed text-center">{data.skills}</p>
+                            {renderSkillsClassic()}
                         </div>
                     )}
                 </div>
@@ -254,9 +371,28 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                                 <div key={idx}>
                                     <div className="mb-1">
                                         <h3 className="font-semibold text-slate-900">{proj.name}</h3>
-                                        {proj.link && <div className="text-xs text-slate-400">{proj.link}</div>}
+                                        <div className="flex gap-3 text-xs text-slate-400 mt-0.5 print:hidden">
+                                            {proj.liveUrl && (
+                                                <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600">
+                                                    Live
+                                                </a>
+                                            )}
+                                            {proj.gitHubUrl && (
+                                                <a href={proj.gitHubUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600">
+                                                    GitHub
+                                                </a>
+                                            )}
+                                        </div>
+                                        <div className="hidden print:block text-xs text-slate-400 mt-0.5">
+                                            {proj.liveUrl} {proj.gitHubUrl && `• ${proj.gitHubUrl}`}
+                                        </div>
                                     </div>
                                     <p className="text-sm text-slate-600">{proj.description}</p>
+                                    {proj.techStack && proj.techStack.length > 0 && (
+                                        <p className="text-xs text-slate-400 mt-1">
+                                            {proj.techStack.join(', ')}
+                                        </p>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -281,9 +417,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                 {hasSkills && (
                     <>
                         <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Skills</h2>
-                        <div className="text-sm leading-relaxed text-slate-600">
-                            {data.skills}
-                        </div>
+                        {renderSkillsMinimal()}
                     </>
                 )}
             </div>
