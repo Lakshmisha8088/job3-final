@@ -4,13 +4,16 @@ import { Card, CardContent } from '../../components/ui/Card'; // Assuming these 
 import { CheckCircle, AlertTriangle, RotateCcw } from 'lucide-react';
 
 const TEST_CASES = [
-    { id: 'skills_entry', label: 'Skills Entry', hint: 'Type a skill and press Enter — does it appear as a removable chip?' },
-    { id: 'skills_suggest', label: 'AI Suggestions', hint: "Click '✨ Suggest Skills' — do AI-suggested skills get added?" },
-    { id: 'project_add', label: 'Add Project', hint: 'Click + to add a project. Does a new card appear?' },
-    { id: 'project_details', label: 'Project Fields', hint: 'Can you fill Title, Description, Tech Stack, and URLs?' },
-    { id: 'preview_skills', label: 'Preview: Skills', hint: 'Check Preview — are skills shown as pill badges?' },
-    { id: 'preview_projects', label: 'Preview: Projects', hint: 'Check Preview — are projects shown as cards with links?' },
-    { id: 'persistence', label: 'Data Persistence', hint: 'Refresh the page. Do your skills and projects remain?' }
+    { id: 'storage_save', label: 'Local Storage', hint: 'Fill forms, refresh page. Does data persist?' },
+    { id: 'preview_update', label: 'Live Preview', hint: 'Edit a field. Does the preview update instantly?' },
+    { id: 'template_switch', label: 'Template Switching', hint: 'Switch templates. Does data remain intact?' },
+    { id: 'theme_persist', label: 'Theme Persistence', hint: 'Change color, refresh. Is color still applied?' },
+    { id: 'ats_calc', label: 'ATS Score Calc', hint: 'Does adding items (e.g. email) increase score?' },
+    { id: 'score_live', label: 'Live Score Update', hint: 'Edit resume. Does score circle update live?' },
+    { id: 'export_btns', label: 'Export Buttons', hint: 'Test Copy Text and Download PDF buttons.' },
+    { id: 'empty_states', label: 'Empty States', hint: 'Clear data. Does app handle empty state gracefully?' },
+    { id: 'mobile_layout', label: 'Mobile Layout', hint: 'Resize browser. Is layout usable on small screens?' },
+    { id: 'console_errors', label: 'Console Check', hint: 'Open DevTools (F12). Are there any red errors?' }
 ];
 
 const STORAGE_KEY = 'rb_test_checklist';

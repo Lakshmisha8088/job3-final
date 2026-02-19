@@ -5,75 +5,99 @@ export const calculateScore = (data) => {
 
     if (!data) return { score: 0, suggestions: [] };
 
-    // 1. Summary Length (40-120 words)
-    const summaryWords = data.summary ? data.summary.trim().split(/\s+/).length : 0;
-    if (summaryWords >= 40 && summaryWords <= 120) {
+    const { personal, summary, experience, education, projects, skills } = data;
+
+    // 1. Name provided (+10)
+    if (personal?.name?.trim()) {
+        score += 10;
+    } else {
+        suggestions.push("Add your full name (+10).");
+    }
+
+    // 2. Email provided (+10)
+    if (personal?.email?.trim()) {
+        score += 10;
+    } else {
+        suggestions.push("Add a professional email (+10).");
+    }
+
+    // 3. Summary > 50 chars (+10)
+    if (summary?.trim().length > 50) {
+        score += 10;
+    } else {
+        suggestions.push("Expand summary to > 50 characters (+10).");
+    }
+
+    // 4. Experience >= 1 checking for bullets (+15)
+    // We assume if description exists, it has bullets/content
+    if (experience?.length > 0 && experience[0].description?.trim()) {
         score += 15;
     } else {
-        suggestions.push("Expand your summary (40+ words).");
+        suggestions.push("Add at least one work experience with description (+15).");
     }
 
-    // 2. Projects >= 2
-    if (data.projects && data.projects.length >= 2) {
+    // 5. Education >= 1 (+10)
+    if (education?.length > 0) {
         score += 10;
     } else {
-        suggestions.push("Add another project.");
+        suggestions.push("Add education details (+10).");
     }
 
-    // 3. Experience >= 1
-    if (data.experience && data.experience.length >= 1) {
+    // 6. Skills >= 5 (+10)
+    let skillsCount = 0;
+    if (typeof skills === 'string') {
+        skillsCount = skills.split(',').filter(s => s.trim()).length;
+    } else if (typeof skills === 'object' && skills !== null) {
+        skillsCount = (skills.technical?.length || 0) + (skills.soft?.length || 0) + (skills.tools?.length || 0);
+    }
+    if (skillsCount >= 5) {
         score += 10;
     } else {
-        suggestions.push("Add work experience (internship/project).");
+        suggestions.push(`Add more skills (current: ${skillsCount}, target: 5+) (+10).`);
     }
 
-    // 4. Skills >= 8 items
-    let skillsList = [];
-    if (typeof data.skills === 'string') {
-        skillsList = data.skills.split(',').filter(s => s.trim().length > 0);
-    } else if (typeof data.skills === 'object' && data.skills !== null) {
-        // Combine all arrays
-        skillsList = [
-            ...(data.skills.technical || []),
-            ...(data.skills.soft || []),
-            ...(data.skills.tools || [])
-        ];
-    }
-
-    if (skillsList.length >= 8) {
+    // 7. Projects >= 1 (+10)
+    if (projects?.length > 0) {
         score += 10;
     } else {
-        suggestions.push("Add more skills (target 8+ in total).");
+        suggestions.push("Add at least one project (+10).");
     }
 
-    // 5. GitHub or LinkedIn link exists
-    const links = data.personal?.links || "";
-    const hasSocial = /github\.com|linkedin\.com/i.test(links);
-    if (hasSocial) {
+    // 8. Phone provided (+5)
+    if (personal?.phone?.trim()) {
+        score += 5;
+    } else {
+        suggestions.push("Add a phone number (+5).");
+    }
+
+    // 9. LinkedIn provided (+5)
+    // Check links string or specific field if we had one. Usually links are in personal.links
+    const links = personal?.links || "";
+    if (/linkedin\.com/i.test(links)) {
+        score += 5;
+    } else {
+        suggestions.push("Add LinkedIn URL to links (+5).");
+    }
+
+    // 10. GitHub provided (+5)
+    if (/github\.com/i.test(links)) {
+        score += 5;
+    } else {
+        suggestions.push("Add GitHub URL to links (+5).");
+    }
+
+    // 11. Action verbs in summary (+10)
+    const actionVerbs = ['built', 'led', 'designed', 'improved', 'developed', 'managed', 'created', 'implemented', 'optimized', 'engineered', 'launched', 'spearheaded'];
+    const summaryLower = (summary || "").toLowerCase();
+    const hasActionVerb = actionVerbs.some(verb => summaryLower.includes(verb));
+    if (hasActionVerb) {
         score += 10;
     } else {
-        suggestions.push("Add GitHub or LinkedIn links.");
-    }
-
-    // 6. Numbers in bullets (Impact)
-    const hasNumbers = (data.experience || []).some(exp => /\d+|%|k\b/i.test(exp.description || "")) ||
-        (data.projects || []).some(proj => /\d+|%|k\b/i.test(proj.description || ""));
-    if (hasNumbers) {
-        score += 15;
-    } else {
-        suggestions.push("Add measurable impact (numbers, %, k) in bullets.");
-    }
-
-    // 7. Education complete
-    const isEducationComplete = (data.education || []).some(edu => edu.degree && edu.school && edu.year);
-    if (isEducationComplete) {
-        score += 10;
-    } else {
-        suggestions.push("Complete your education details.");
+        suggestions.push("Use action verbs in summary (e.g., Built, Led, Designed) (+10).");
     }
 
     return {
         score: Math.min(score, 100),
-        suggestions: suggestions.slice(0, 3) // Return top 3 suggestions
+        suggestions: suggestions // Return all or slice if needed. UI handles display.
     };
 };

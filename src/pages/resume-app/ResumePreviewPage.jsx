@@ -1,18 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import ResumePreviewShell from '../../components/resume-app/ResumePreviewShell';
 import { Link } from 'react-router-dom';
-import { PenLine, Download, Printer, Copy, AlertTriangle } from 'lucide-react';
+import { PenLine, Printer, Copy, AlertTriangle } from 'lucide-react';
+import { calculateScore } from '../../utils/resumeScoring';
+import ResumeScoreCard from '../../components/resume-app/ResumeScoreCard';
 
 const ResumePreviewPage = () => {
     const [resumeData, setResumeData] = useState(null);
     const [template, setTemplate] = useState('modern');
     const [showValidationWarning, setShowValidationWarning] = useState(false);
     const [copySuccess, setCopySuccess] = useState(false);
+    const [scoringResult, setScoringResult] = useState({ score: 0, suggestions: [] });
 
     useEffect(() => {
         // Load Data
         const savedData = localStorage.getItem('resumeBuilderData');
-        if (savedData) setResumeData(JSON.parse(savedData));
+        if (savedData) {
+            const parsed = JSON.parse(savedData);
+            setResumeData(parsed);
+            setScoringResult(calculateScore(parsed));
+        }
 
         // Load Template
         const savedConfig = localStorage.getItem('resumeConfig');
@@ -120,6 +127,11 @@ const ResumePreviewPage = () => {
                     <span className="font-medium">Your resume may look incomplete. (Name or Experience missing)</span>
                 </div>
             )}
+
+            {/* Score Card (Web Only) */}
+            <div className="w-[210mm] print:hidden">
+                <ResumeScoreCard score={scoringResult.score} suggestions={scoringResult.suggestions} />
+            </div>
 
             {/* Preview Container - Print Styles applied via index.css and classes */}
             <div className="shadow-2xl print:shadow-none print:w-full print:absolute print:top-0 print:left-0 print:m-0">
