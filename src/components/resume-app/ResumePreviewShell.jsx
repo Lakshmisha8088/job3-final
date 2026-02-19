@@ -1,7 +1,7 @@
 import React from 'react';
 import { Github, ExternalLink } from 'lucide-react';
 
-const ResumePreviewShell = ({ content, template = 'modern' }) => {
+const ResumePreviewShell = ({ content, template = 'modern', color = '#0d9488' }) => {
     // Fail-safe data
     const data = content || {
         personal: {}, summary: "", experience: [], education: [], projects: [], skills: ""
@@ -97,15 +97,14 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
     // --- TEMPLATE VARIATIONS ---
 
-    // 1. MODERN (Current Default)
-    // Left aligned headers, bold dividers, sans-serif
+    // 1. MODERN
     if (template === 'modern') {
         return (
             <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[20mm] text-slate-900 font-sans print:shadow-none print:w-full print:mx-0 print:p-[20mm]" style={{ transformOrigin: 'top center' }}>
                 {/* Header */}
                 {hasPersonal && (
-                    <div className="border-b-4 border-slate-900 pb-6 mb-8 text-left">
-                        <h1 className="text-5xl font-black tracking-tight mb-3 uppercase">{data.personal.name}</h1>
+                    <div className="border-b-4 pb-6 mb-8 text-left" style={{ borderColor: color }}>
+                        <h1 className="text-5xl font-black tracking-tight mb-3 uppercase" style={{ color }}>{data.personal.name}</h1>
                         <div className="text-sm font-medium text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
                             {data.personal.email && <span>{data.personal.email}</span>}
                             {data.personal.phone && <span>{data.personal.phone}</span>}
@@ -119,14 +118,14 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                 <div className="space-y-7">
                     {hasSummary && (
                         <section>
-                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-3">Professional Summary</h2>
+                            <h2 className="text-sm font-bold uppercase tracking-widest mb-3" style={{ color }}>Professional Summary</h2>
                             <p className="text-sm leading-relaxed text-slate-700">{data.summary}</p>
                         </section>
                     )}
 
                     {hasExperience && (
                         <section>
-                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-4 border-b border-slate-200 pb-2">Experience</h2>
+                            <h2 className="text-sm font-bold uppercase tracking-widest mb-4 border-b pb-2" style={{ color, borderColor: '#e2e8f0' }}>Experience</h2>
                             <div className="space-y-5">
                                 {data.experience.map((exp, idx) => (
                                     <div key={idx}>
@@ -134,7 +133,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                                             <h3 className="font-bold text-lg text-slate-900">{exp.role}</h3>
                                             <span className="text-xs font-semibold text-slate-500 whitespace-nowrap ml-4">{exp.duration}</span>
                                         </div>
-                                        <div className="text-sm font-semibold text-slate-700 mb-2">{exp.company}</div>
+                                        <div className="text-sm font-semibold mb-2" style={{ color }}>{exp.company}</div>
                                         <div className="text-sm text-slate-700 whitespace-pre-line leading-relaxed">
                                             {exp.description}
                                         </div>
@@ -146,7 +145,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                     {hasProjects && (
                         <section className="print:break-inside-avoid">
-                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-4 border-b border-slate-200 pb-2">Projects</h2>
+                            <h2 className="text-sm font-bold uppercase tracking-widest mb-4 border-b pb-2" style={{ color, borderColor: '#e2e8f0' }}>Projects</h2>
                             <div className="space-y-6">
                                 {data.projects.map((proj, idx) => (
                                     <div key={idx} className="print:break-inside-avoid">
@@ -155,17 +154,16 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                                                 <h3 className="font-bold text-base text-slate-900">{proj.name}</h3>
                                                 <div className="flex gap-3 text-xs text-slate-500 mt-0.5 print:hidden">
                                                     {proj.liveUrl && (
-                                                        <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-indigo-600">
+                                                        <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:opacity-75" style={{ color }}>
                                                             <ExternalLink size={10} /> Live Demo
                                                         </a>
                                                     )}
                                                     {proj.gitHubUrl && (
-                                                        <a href={proj.gitHubUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-indigo-600">
+                                                        <a href={proj.gitHubUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:opacity-75" style={{ color }}>
                                                             <Github size={10} /> Code
                                                         </a>
                                                     )}
                                                 </div>
-                                                {/* Print only links */}
                                                 <div className="hidden print:block text-xs text-slate-400 mt-0.5">
                                                     {proj.liveUrl && <span>{proj.liveUrl} </span>}
                                                     {proj.gitHubUrl && <span>• {proj.gitHubUrl}</span>}
@@ -190,7 +188,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                     {hasEducation && (
                         <section>
-                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-3 border-b border-slate-200 pb-2">Education</h2>
+                            <h2 className="text-sm font-bold uppercase tracking-widest mb-3 border-b pb-2" style={{ color, borderColor: '#e2e8f0' }}>Education</h2>
                             <div className="space-y-2">
                                 {data.education.map((edu, idx) => (
                                     <div key={idx} className="flex justify-between items-baseline">
@@ -207,7 +205,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                     {hasSkills && (
                         <section className="print:break-inside-avoid">
-                            <h2 className="text-sm font-bold uppercase tracking-widest text-slate-950 mb-3 border-b border-slate-200 pb-2">Skills</h2>
+                            <h2 className="text-sm font-bold uppercase tracking-widest mb-3 border-b pb-2" style={{ color, borderColor: '#e2e8f0' }}>Skills</h2>
                             {renderSkillsModern()}
                         </section>
                     )}
@@ -217,14 +215,13 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
     }
 
     // 2. CLASSIC
-    // Serif font, Centered Header, Traditional sizing, Italic subtitles
     if (template === 'classic') {
         return (
             <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[25mm] text-slate-900 font-serif print:shadow-none print:w-full print:mx-0 print:p-[25mm]" style={{ transformOrigin: 'top center' }}>
                 {/* Header */}
                 {hasPersonal && (
-                    <div className="text-center border-b border-slate-900 pb-6 mb-8">
-                        <h1 className="text-3xl font-bold tracking-wide mb-3">{data.personal.name}</h1>
+                    <div className="text-center border-b pb-6 mb-8" style={{ borderColor: color }}>
+                        <h1 className="text-3xl font-bold tracking-wide mb-3" style={{ color }}>{data.personal.name}</h1>
                         <div className="text-sm text-slate-700 flex flex-wrap justify-center gap-x-3 italic">
                             {data.personal.email && <span>{data.personal.email}</span>}
                             {data.personal.phone && <span>• {data.personal.phone}</span>}
@@ -237,14 +234,14 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                 <div className="space-y-6">
                     {hasSummary && (
                         <div className="mb-6">
-                            <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Profile</h2>
+                            <h2 className="text-base font-bold uppercase border-b pb-1 mb-3 text-center tracking-widest" style={{ color, borderColor: color }}>Profile</h2>
                             <p className="text-sm leading-relaxed text-justify">{data.summary}</p>
                         </div>
                     )}
 
                     {hasExperience && (
                         <div className="mb-6">
-                            <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Professional Experience</h2>
+                            <h2 className="text-base font-bold uppercase border-b pb-1 mb-3 text-center tracking-widest" style={{ color, borderColor: color }}>Professional Experience</h2>
                             <div className="space-y-5">
                                 {data.experience.map((exp, idx) => (
                                     <div key={idx}>
@@ -252,7 +249,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                                             <h3 className="font-bold text-base">{exp.company}</h3>
                                             <span className="text-sm italic">{exp.duration}</span>
                                         </div>
-                                        <div className="text-sm font-semibold italic mb-2">{exp.role}</div>
+                                        <div className="text-sm font-semibold italic mb-2" style={{ color }}>{exp.role}</div>
                                         <div className="text-sm whitespace-pre-line leading-relaxed pl-4">
                                             {exp.description}
                                         </div>
@@ -264,7 +261,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                     {hasProjects && (
                         <div className="mb-6 print:break-inside-avoid">
-                            <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Key Projects</h2>
+                            <h2 className="text-base font-bold uppercase border-b pb-1 mb-3 text-center tracking-widest" style={{ color, borderColor: color }}>Key Projects</h2>
                             <div className="space-y-4">
                                 {data.projects.map((proj, idx) => (
                                     <div key={idx} className="print:break-inside-avoid">
@@ -289,7 +286,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                     {hasEducation && (
                         <div className="mb-6">
-                            <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Education</h2>
+                            <h2 className="text-base font-bold uppercase border-b pb-1 mb-3 text-center tracking-widest" style={{ color, borderColor: color }}>Education</h2>
                             <div className="space-y-2 pl-4">
                                 {data.education.map((edu, idx) => (
                                     <div key={idx} className="flex justify-between items-baseline">
@@ -306,7 +303,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                     {hasSkills && (
                         <div className="print:break-inside-avoid">
-                            <h2 className="text-base font-bold uppercase border-b border-slate-400 pb-1 mb-3 text-center tracking-widest">Technical Skills</h2>
+                            <h2 className="text-base font-bold uppercase border-b pb-1 mb-3 text-center tracking-widest" style={{ color, borderColor: color }}>Technical Skills</h2>
                             {renderSkillsClassic()}
                         </div>
                     )}
@@ -316,14 +313,12 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
     }
 
     // 3. MINIMAL
-    // Clean sans-serif, No heavy borders, subtle spacing, very airy
-    // Default fallback if unknown template
     return (
         <div className="bg-white shadow-2xl w-[210mm] min-h-[297mm] mx-auto p-[20mm] text-slate-700 font-sans print:shadow-none print:w-full print:mx-0 print:p-[20mm]" style={{ transformOrigin: 'top center' }}>
             {/* Header */}
             {hasPersonal && (
                 <div className="mb-12">
-                    <h1 className="text-4xl font-light text-slate-900 tracking-tight mb-2">{data.personal.name}</h1>
+                    <h1 className="text-4xl font-light tracking-tight mb-2" style={{ color }}>{data.personal.name}</h1>
                     <div className="text-sm font-light text-slate-500 flex flex-wrap gap-4">
                         {data.personal.email && <span>{data.personal.email}</span>}
                         {data.personal.phone && <span>{data.personal.phone}</span>}
@@ -337,7 +332,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                 {hasSummary && (
                     <>
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Hello</h2>
+                        <h2 className="text-xs font-bold uppercase tracking-widest mt-1" style={{ color }}>Hello</h2>
                         <div className="text-sm leading-relaxed text-slate-600 mb-6">
                             {data.summary}
                         </div>
@@ -346,7 +341,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                 {hasExperience && (
                     <>
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Work</h2>
+                        <h2 className="text-xs font-bold uppercase tracking-widest mt-1" style={{ color }}>Work</h2>
                         <div className="space-y-8 mb-4">
                             {data.experience.map((exp, idx) => (
                                 <div key={idx}>
@@ -365,7 +360,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                 {hasProjects && (
                     <>
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Projects</h2>
+                        <h2 className="text-xs font-bold uppercase tracking-widest mt-1" style={{ color }}>Projects</h2>
                         <div className="space-y-6 mb-4">
                             {data.projects.map((proj, idx) => (
                                 <div key={idx}>
@@ -373,12 +368,12 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
                                         <h3 className="font-semibold text-slate-900">{proj.name}</h3>
                                         <div className="flex gap-3 text-xs text-slate-400 mt-0.5 print:hidden">
                                             {proj.liveUrl && (
-                                                <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600">
+                                                <a href={proj.liveUrl} target="_blank" rel="noopener noreferrer" className="hover:opacity-75" style={{ color }}>
                                                     Live
                                                 </a>
                                             )}
                                             {proj.gitHubUrl && (
-                                                <a href={proj.gitHubUrl} target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600">
+                                                <a href={proj.gitHubUrl} target="_blank" rel="noopener noreferrer" className="hover:opacity-75" style={{ color }}>
                                                     GitHub
                                                 </a>
                                             )}
@@ -401,7 +396,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                 {hasEducation && (
                     <>
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Education</h2>
+                        <h2 className="text-xs font-bold uppercase tracking-widest mt-1" style={{ color }}>Education</h2>
                         <div className="space-y-4 mb-4">
                             {data.education.map((edu, idx) => (
                                 <div key={idx}>
@@ -416,7 +411,7 @@ const ResumePreviewShell = ({ content, template = 'modern' }) => {
 
                 {hasSkills && (
                     <>
-                        <h2 className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1">Skills</h2>
+                        <h2 className="text-xs font-bold uppercase tracking-widest mt-1" style={{ color }}>Skills</h2>
                         {renderSkillsMinimal()}
                     </>
                 )}
